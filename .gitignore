@@ -1,0 +1,10 @@
+# ビルドの生成物
+/target
+
+# 配布用の zip（scripts/package.ps1 が作る。Releases に添付する）
+/dist
+
+# 公開できないもの（手元にだけ置く）
+# 公式アプリの APK と、他の方のプロトコル解析の写し
+/reference/apk/
+/reference/PROTOCOL-upstream.md

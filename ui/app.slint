@@ -1,0 +1,914 @@
+import { AboutSlint, Button, ComboBox, LineEdit, ScrollView, Slider, Switch } from "std-widgets.slint";
+
+// Windows 11（ダーク）の設定アプリに合わせた配色
+global Theme {
+    out property <color> window: #202020;
+    out property <color> pane: #1b1b1b;
+    out property <color> card: #2b2b2b;
+    out property <color> card-border: #1d1d1d;
+    out property <color> nav-hover: #262626;
+    out property <color> nav-selected: #2d2d2d;
+    out property <color> text: #ffffff;
+    out property <color> muted: #c5c5c5;
+    out property <color> faint: #8f8f8f;
+    out property <color> accent: #4cc2ff;
+    out property <color> track: #3a3a3a;
+}
+
+// Rust 側で組み立てる文言。画面の文言と同じ翻訳ファイルで訳せるよう、ここに集めてある。
+// "%s" は Rust 側で値に置き換える（Slint の "{}" とは別物）。
+export global Strings {
+    // 画面全体のフォント。言語ごとに、その言語の Windows 標準 UI フォントを訳として入れる
+    out property <string> font: @tr("Segoe UI");
+
+    out property <string> connecting: @tr("Connecting…");
+    out property <string> connected: @tr("Connected");
+    out property <string> disconnected: @tr("Disconnected. Waiting to reconnect");
+    out property <string> not-paired: @tr("No paired MOMENTUM found");
+    out property <string> unreachable: @tr("Can't reach the headphones (check power and Bluetooth)");
+
+    out property <string> tray-open: @tr("Open");
+    out property <string> tray-quit: @tr("Quit");
+    out property <string> tray-not-connected: @tr("Not connected");
+    out property <string> tray-connect: @tr("Connect");
+    out property <string> tray-disconnect: @tr("Disconnect");
+    out property <string> paused: @tr("Disconnected. The app stays disconnected until you press Connect.");
+
+    out property <string> codec-unknown: @tr("Unknown (%s)");
+    out property <string> off: @tr("Off");
+    out property <string> minutes: @tr("%s min");
+    out property <string> seconds: @tr("%s s");
+
+    out property <string> preset-custom: @tr("Custom");
+    out property <string> preset-flat: @tr("Flat");
+    out property <string> preset-bass: @tr("Bass boost");
+    out property <string> preset-treble: @tr("Treble boost");
+    out property <string> preset-vocal: @tr("Vocal");
+    out property <string> preset-v-shape: @tr("V-shape");
+    out property <string> preset-name-empty: @tr("Enter a name.");
+    out property <string> preset-name-reserved: @tr("That name is already used by a built-in preset.");
+    out property <string> preset-save-failed: @tr("Couldn't save: %s");
+}
+
+// 左ペインのナビゲーション項目。選択中は左端にアクセント色の印が付く
+component NavItem inherits Rectangle {
+    in property <string> text;
+    in property <string> glyph;
+    in property <bool> selected;
+    callback clicked();
+
+    height: 36px;
+    border-radius: 4px;
+    background: root.selected ? Theme.nav-selected : touch.has-hover ? Theme.nav-hover : transparent;
+
+    Rectangle {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        width: 3px;
+        height: root.selected ? 16px : 0px;
+        border-radius: 1.5px;
+        background: Theme.accent;
+        animate height { duration: 120ms; easing: ease-out; }
+    }
+    Text {
+        x: 14px;
+        width: 20px;
+        text: root.glyph;
+        font-family: "Segoe Fluent Icons";
+        font-size: 16px;
+        color: Theme.text;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+    Text {
+        x: 46px;
+        width: parent.width - 58px;
+        text: root.text;
+        color: Theme.text;
+        font-size: 14px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+// 設定アプリの 1 行: 左にタイトルと説明、右に操作部品
+component SettingRow inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+
+    background: Theme.card;
+    border-width: 1px;
+    border-color: Theme.card-border;
+    border-radius: 6px;
+    min-height: 62px;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        spacing: 16px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.title;
+                color: Theme.text;
+                font-size: 14px;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                color: Theme.muted;
+                font-size: 12px;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            @children
+        }
+    }
+}
+
+component InfoLine inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    spacing: 8px;
+    Text {
+        text: root.label;
+        color: Theme.faint;
+        font-size: 12px;
+        horizontal-stretch: 1;
+    }
+    Text {
+        text: root.value;
+        color: Theme.muted;
+        font-size: 12px;
+        horizontal-alignment: right;
+    }
+}
+
+// イコライザーの 1 バンド: 上に dB、縦スライダー、下に周波数
+component EqBand inherits VerticalLayout {
+    in-out property <float> value;
+    in property <float> minimum: -6;
+    in property <float> maximum: 6;
+    in property <string> label;
+    callback released(float);
+
+    spacing: 6px;
+    horizontal-stretch: 1;
+    Text {
+        text: (root.value > 0 ? "+" : "") + (Math.round(root.value * 10) / 10);
+        color: root.value == 0 ? Theme.faint : Theme.text;
+        font-size: 11px;
+        horizontal-alignment: center;
+    }
+    HorizontalLayout {
+        alignment: center;
+        Slider {
+            orientation: vertical;
+            height: 132px;
+            minimum: root.minimum;
+            maximum: root.maximum;
+            value <=> root.value;
+            released(v) => {
+                // 0.5 dB 刻みに丸める
+                root.value = Math.round(v * 2) / 2;
+                root.released(root.value);
+            }
+        }
+    }
+    Text {
+        text: root.label;
+        color: Theme.muted;
+        font-size: 11px;
+        horizontal-alignment: center;
+    }
+}
+
+// 中央を起点に、左右どちらかへ伸びるスライダー。値は 0〜100 で、50 が中央。
+// 塗りは中央からつまみまでなので、「左にどれだけ」「右にどれだけ」が見て分かる。
+component BalanceSlider inherits Rectangle {
+    in-out property <float> value: 50;
+    in property <bool> enabled: true;
+    callback released(float);
+
+    property <length> pad: 10px;
+    property <length> span: self.width - 2 * self.pad;
+    property <length> thumb-x: self.pad + self.span * Math.clamp(self.value, 0, 100) / 100;
+    property <length> centre-x: self.width / 2;
+    property <color> fill-color: root.enabled ? Theme.accent : Theme.faint;
+
+    height: 24px;
+    horizontal-stretch: 1;
+
+    // 軌道
+    Rectangle {
+        x: root.pad;
+        y: (parent.height - self.height) / 2;
+        width: root.span;
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.track;
+    }
+    // 中央からつまみまでの塗り
+    Rectangle {
+        x: Math.min(root.thumb-x, root.centre-x);
+        y: (parent.height - self.height) / 2;
+        width: root.thumb-x > root.centre-x ? root.thumb-x - root.centre-x : root.centre-x - root.thumb-x;
+        height: 4px;
+        border-radius: 2px;
+        background: root.fill-color;
+    }
+    // 中央の目印
+    Rectangle {
+        x: root.centre-x - 1px;
+        y: (parent.height - self.height) / 2;
+        width: 2px;
+        height: 12px;
+        border-radius: 1px;
+        background: Theme.faint;
+    }
+    // つまみ（Windows 11 のスライダーと同じ、外側の丸と内側のアクセント色）
+    Rectangle {
+        x: root.thumb-x - self.width / 2;
+        y: (parent.height - self.height) / 2;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: #454545;
+        border-width: 1px;
+        border-color: #303030;
+        Rectangle {
+            width: touch.pressed ? 10px : touch.has-hover ? 14px : 12px;
+            height: self.width;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: self.width / 2;
+            background: root.fill-color;
+            animate width { duration: 100ms; }
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        moved => {
+            if (self.pressed) {
+                root.value = Math.clamp((self.mouse-x - root.pad) / root.span * 100, 0, 100);
+            }
+        }
+        pointer-event(event) => {
+            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.down) {
+                root.value = Math.clamp((self.mouse-x - root.pad) / root.span * 100, 0, 100);
+            }
+            if (event.button == PointerEventButton.left && event.kind == PointerEventKind.up) {
+                // 5 刻みにそろえる（中央にも止めやすくなる）
+                root.value = Math.round(root.value / 5) * 5;
+                root.released(root.value);
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Momentism";
+    icon: root.app-icon;
+    preferred-width: 820px;
+    preferred-height: 520px;
+    min-width: 700px;
+    min-height: 440px;
+    background: Theme.window;
+    default-font-family: Strings.font;
+    default-font-size: 14px;
+
+    in property <image> app-icon;
+    in property <bool> connected;
+    in property <string> status;
+    // 利用者が切断していて、つなぎに行かない状態
+    in property <bool> paused;
+    in property <string> device-name;
+    in property <string> model;
+    in property <string> firmware;
+    in property <int> battery: -1;
+    in property <string> codec;
+    in property <string> auto-off;
+
+    in property <bool> anc-available;
+    in-out property <bool> anc;
+    in property <bool> transparency-toggle-available;
+    in-out property <bool> transparency-on;
+    in property <bool> transparency-available;
+    in-out property <float> transparency-level;
+    in property <bool> modes-available;
+    in-out property <bool> mode-wind;
+    in-out property <bool> mode-adaptive;
+
+    in property <bool> bass-available;
+    in-out property <bool> bass;
+    in property <bool> spatial-available;
+    in-out property <bool> spatial;
+    in property <bool> headtracking-available;
+    in-out property <bool> headtracking;
+    in property <bool> touchlock-available;
+    in-out property <bool> touchlock;
+    in property <bool> batteryprotection-available;
+    in-out property <bool> batteryprotection;
+    in property <bool> charging;
+    in property <bool> auto-off-available;
+    // 0: 切らない、1: 15 分、2: 30 分、3: 60 分。-1 はそれ以外の値
+    in-out property <int> auto-off-index: -1;
+    in property <bool> prompt-available;
+    // 0: なし、1: 操作音のみ、2: 操作音と音声
+    in-out property <int> prompt-index: -1;
+    in property <bool> sidetone-available;
+    in-out property <float> sidetone-level;
+    in property <bool> onhead-available;
+    in-out property <bool> onhead;
+    in property <bool> smartpause-available;
+    in-out property <bool> smartpause;
+    in property <bool> autoanswer-available;
+    in-out property <bool> autoanswer;
+    in property <bool> comfortcall-available;
+    in-out property <bool> comfortcall;
+
+    in property <bool> eq-available;
+    in property <float> eq-min: -6;
+    in property <float> eq-max: 6;
+    in property <[string]> eq-labels;
+    in-out property <float> eq0;
+    in-out property <float> eq1;
+    in-out property <float> eq2;
+    in-out property <float> eq3;
+    in-out property <float> eq4;
+    in-out property <float> eq5;
+    in-out property <float> eq6;
+    in-out property <float> eq7;
+    // プリセット一覧。先頭は「カスタム」（どれにも一致しない状態）、続いて組み込み、その後ろが自分で保存したもの
+    in property <[string]> eq-preset-names;
+    in-out property <int> eq-preset-index;
+    // 先頭から何件が削除できない項目か（カスタム + 組み込み）
+    in property <int> eq-fixed-count;
+    in-out property <bool> eq-naming;
+    in-out property <bool> eq-deleting;
+    in-out property <string> eq-preset-draft;
+    in property <string> eq-preset-message;
+
+    // 0: ノイズコントロール、1: サウンド、2: 装着と通話、3: 本体、4: アプリ（接続していなくても出す）
+    in-out property <int> page: 0;
+    property <[string]> page-names: [@tr("Noise control"), @tr("Sound"), @tr("Wearing & calls"), @tr("Headphones"), @tr("App")];
+    // Segoe Fluent Icons のグリフ: ヘッドホン、イコライザー、電話、歯車、情報
+    property <[string]> page-icons: ["\u{E7F6}", "\u{E9E9}", "\u{E717}", "\u{E713}", "\u{E946}"];
+
+    callback toggle(string, bool);
+    callback set-mode(int, bool);
+    callback set-transparency(int);
+    callback set-auto-off(int);
+    callback set-prompt-mode(int);
+    callback set-sidetone(int);
+    callback set-eq-band(int, float);
+    callback apply-eq-preset(int);
+    callback save-eq-preset(string);
+    callback delete-eq-preset(int);
+    callback refresh();
+    callback set-connection(bool);
+
+    // アプリ自身の設定
+    in property <string> app-version;
+    in-out property <bool> autostart;
+    // ペアリング済みのヘッドホンが見つかっていて、音声の設定を変えられる
+    in property <bool> btaudio-available;
+    in-out property <bool> btaudio-off;
+    // 切り替えの最中（数秒かかる）
+    in property <bool> btaudio-busy;
+    callback set-autostart(bool);
+    callback set-btaudio-off(bool);
+
+    HorizontalLayout {
+        // 左ペイン: 機器の概要とページ切り替え
+        Rectangle {
+            width: 250px;
+            background: Theme.pane;
+
+            VerticalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                padding-top: 20px;
+                padding-bottom: 16px;
+                spacing: 18px;
+
+                VerticalLayout {
+                    vertical-stretch: 0;
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 14px;
+
+                    VerticalLayout {
+                        spacing: 6px;
+                        Text {
+                            text: root.connected && root.device-name != "" ? root.device-name : "MOMENTUM";
+                            color: Theme.text;
+                            font-size: 20px;
+                            font-weight: 600;
+                            overflow: elide;
+                        }
+                        HorizontalLayout {
+                            height: 18px;
+                            alignment: start;
+                            spacing: 8px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 8px;
+                                    height: 8px;
+                                    border-radius: 4px;
+                                    background: root.connected ? #6ccb5f : #6e6e6e;
+                                }
+                            }
+                            Text {
+                                text: root.connected ? @tr("Connected") : @tr("Not connected");
+                                color: Theme.muted;
+                                font-size: 12px;
+                            }
+                            if root.connected && root.battery >= 0: Text {
+                                text: "·  " + (root.charging ? @tr("Battery {}% (charging)", root.battery) : @tr("Battery {}%", root.battery));
+                                color: Theme.muted;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+
+                    if root.connected && root.battery >= 0: Rectangle {
+                        height: 4px;
+                        border-radius: 2px;
+                        background: Theme.track;
+                        Rectangle {
+                            x: 0;
+                            width: parent.width * root.battery / 100;
+                            height: parent.height;
+                            border-radius: 2px;
+                            background: root.battery <= 20 ? #ff99a4 : Theme.accent;
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    vertical-stretch: 0;
+                    spacing: 4px;
+                    for name[i] in root.page-names: NavItem {
+                        text: name;
+                        glyph: root.page-icons[i];
+                        selected: root.page == i;
+                        clicked => { root.page = i; }
+                    }
+                }
+
+                // 残りの高さを埋めて、機器情報を下端に寄せる
+                Rectangle { vertical-stretch: 1; }
+
+                if root.connected: VerticalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 8px;
+                    if root.codec != "": InfoLine { label: @tr("Codec"); value: root.codec; }
+                    if root.auto-off != "": InfoLine { label: @tr("Auto power off"); value: root.auto-off; }
+                    if root.firmware != "": InfoLine { label: @tr("Firmware"); value: root.firmware; }
+                    if root.model != "": InfoLine { label: @tr("Model"); value: root.model; }
+                    HorizontalLayout {
+                        alignment: start;
+                        padding-top: 6px;
+                        Button {
+                            text: @tr("Disconnect");
+                            clicked => { root.set-connection(false); }
+                        }
+                    }
+                }
+
+                if !root.connected: VerticalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 12px;
+                    Text {
+                        text: root.status;
+                        color: Theme.muted;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        if root.paused: Button {
+                            text: @tr("Connect");
+                            primary: true;
+                            clicked => { root.set-connection(true); }
+                        }
+                        if !root.paused: Button {
+                            text: @tr("Reconnect");
+                            primary: true;
+                            clicked => { root.refresh(); }
+                        }
+                        if !root.paused: Button {
+                            text: @tr("Stop trying");
+                            clicked => { root.set-connection(false); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 右ペイン: 選んだページ
+        VerticalLayout {
+            horizontal-stretch: 1;
+            padding-top: 20px;
+            spacing: 12px;
+
+            HorizontalLayout {
+                padding-left: 28px;
+                padding-right: 28px;
+                Text {
+                    text: root.page-names[root.page];
+                    color: Theme.text;
+                    font-size: 24px;
+                    font-weight: 600;
+                }
+            }
+
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding-left: 28px;
+                    padding-right: 28px;
+                    padding-top: 4px;
+                    padding-bottom: 24px;
+                    spacing: 4px;
+                    alignment: start;
+
+                    if !root.connected && root.page != 4: Text {
+                        text: @tr("Settings appear here once the headphones are connected.");
+                        color: Theme.muted;
+                    }
+
+                    // ---- ノイズコントロール ----
+                    if root.connected && root.page == 0: VerticalLayout {
+                        spacing: 4px;
+                        // ノイズキャンセリングと外音取り込みは、ヘッドホンの中では 1 つの値（0〜100）。
+                        // 0 がいちばん強いノイズキャンセリング、100 が外音をそのまま通す状態なので、1 本の軸で見せる。
+                        // 中央（内部の値 50）を起点に、左へ寄せた分をノイズキャンセリング、右へ寄せた分を外音取り込みの強さとして出す。
+                        if root.anc-available || root.transparency-available: Rectangle {
+                            background: Theme.card;
+                            border-width: 1px;
+                            border-color: Theme.card-border;
+                            border-radius: 6px;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 12px;
+                                HorizontalLayout {
+                                    spacing: 16px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        spacing: 2px;
+                                        Text {
+                                            text: @tr("Noise control");
+                                            color: Theme.text;
+                                            font-size: 14px;
+                                        }
+                                        Text {
+                                            text: @tr("Slide between cancelling noise and letting sound in");
+                                            color: Theme.muted;
+                                            font-size: 12px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                    if root.anc-available: VerticalLayout {
+                                        alignment: center;
+                                        Switch {
+                                            checked <=> root.anc;
+                                            toggled => { root.toggle("anc", self.checked); }
+                                        }
+                                    }
+                                }
+                                if root.transparency-available: VerticalLayout {
+                                    spacing: 6px;
+                                    BalanceSlider {
+                                        enabled: !root.anc-available || root.anc;
+                                        value <=> root.transparency-level;
+                                        released(v) => { root.set-transparency(Math.round(v)); }
+                                    }
+                                    HorizontalLayout {
+                                        Text {
+                                            text: @tr("Noise cancellation {}%", Math.max(0, Math.round((50 - root.transparency-level) * 2)));
+                                            color: root.transparency-level < 50 ? Theme.text : Theme.faint;
+                                            font-size: 12px;
+                                            horizontal-stretch: 1;
+                                        }
+                                        Text {
+                                            text: @tr("Transparency {}%", Math.max(0, Math.round((root.transparency-level - 50) * 2)));
+                                            color: root.transparency-level > 50 ? Theme.text : Theme.faint;
+                                            font-size: 12px;
+                                            horizontal-alignment: right;
+                                            horizontal-stretch: 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if root.modes-available: SettingRow {
+                            title: @tr("Adaptive");
+                            description: @tr("Adjusts automatically to the noise around you");
+                            Switch {
+                                checked <=> root.mode-adaptive;
+                                toggled => { root.set-mode(3, self.checked); }
+                            }
+                        }
+                        if root.modes-available: SettingRow {
+                            title: @tr("Wind noise reduction");
+                            Switch {
+                                checked <=> root.mode-wind;
+                                toggled => { root.set-mode(1, self.checked); }
+                            }
+                        }
+                    }
+
+                    // ---- サウンド ----
+                    if root.connected && root.page == 1: VerticalLayout {
+                        spacing: 4px;
+                        if root.bass-available: SettingRow {
+                            title: @tr("Bass boost");
+                            description: @tr("Emphasizes low frequencies");
+                            Switch {
+                                checked <=> root.bass;
+                                toggled => { root.toggle("bass", self.checked); }
+                            }
+                        }
+                        if root.spatial-available: SettingRow {
+                            title: @tr("Spatial audio");
+                            description: @tr("Makes the sound feel like it surrounds you");
+                            Switch {
+                                checked <=> root.spatial;
+                                toggled => { root.toggle("spatial", self.checked); }
+                            }
+                        }
+                        if root.headtracking-available: SettingRow {
+                            title: @tr("Head tracking");
+                            description: @tr("Keeps the sound in place when you turn your head; needs spatial audio");
+                            Switch {
+                                enabled: !root.spatial-available || root.spatial;
+                                checked <=> root.headtracking;
+                                toggled => { root.toggle("headtracking", self.checked); }
+                            }
+                        }
+                        if root.eq-available: Rectangle {
+                            background: Theme.card;
+                            border-width: 1px;
+                            border-color: Theme.card-border;
+                            border-radius: 6px;
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 14px;
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    Text {
+                                        text: @tr("Equalizer");
+                                        color: Theme.text;
+                                        font-size: 14px;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 1;
+                                    }
+                                    ComboBox {
+                                        width: 180px;
+                                        model: root.eq-preset-names;
+                                        current-index <=> root.eq-preset-index;
+                                        selected => { root.eq-deleting = false; root.apply-eq-preset(self.current-index); }
+                                    }
+                                    Button {
+                                        text: @tr("Save as…");
+                                        enabled: !root.eq-naming;
+                                        clicked => {
+                                            // 自分で保存したものを選んでいるときは、その名前を入れておく（上書きしやすいように）
+                                            root.eq-preset-draft = root.eq-preset-index >= root.eq-fixed-count ? root.eq-preset-names[root.eq-preset-index] : "";
+                                            root.eq-deleting = false;
+                                            root.eq-naming = true;
+                                        }
+                                    }
+                                    Button {
+                                        text: @tr("Delete");
+                                        enabled: root.eq-preset-index >= root.eq-fixed-count && !root.eq-deleting;
+                                        clicked => { root.eq-naming = false; root.eq-deleting = true; }
+                                    }
+                                }
+                                // 削除は 1 回押しただけでは消さず、ここで確かめる
+                                if root.eq-deleting && root.eq-preset-index >= root.eq-fixed-count: HorizontalLayout {
+                                    spacing: 8px;
+                                    Text {
+                                        text: @tr("Delete “{}”?", root.eq-preset-names[root.eq-preset-index]);
+                                        color: Theme.text;
+                                        font-size: 13px;
+                                        vertical-alignment: center;
+                                        horizontal-stretch: 1;
+                                        overflow: elide;
+                                    }
+                                    Button {
+                                        text: @tr("Delete");
+                                        clicked => { root.eq-deleting = false; root.delete-eq-preset(root.eq-preset-index); }
+                                    }
+                                    Button {
+                                        text: @tr("Cancel");
+                                        clicked => { root.eq-deleting = false; }
+                                    }
+                                }
+                                if root.eq-naming: VerticalLayout {
+                                    spacing: 6px;
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        LineEdit {
+                                            horizontal-stretch: 1;
+                                            placeholder-text: @tr("Preset name");
+                                            text <=> root.eq-preset-draft;
+                                            init => { self.focus(); }
+                                            accepted(text) => { root.save-eq-preset(text); }
+                                        }
+                                        Button {
+                                            text: @tr("Save");
+                                            primary: true;
+                                            clicked => { root.save-eq-preset(root.eq-preset-draft); }
+                                        }
+                                        Button {
+                                            text: @tr("Cancel");
+                                            clicked => { root.eq-naming = false; }
+                                        }
+                                    }
+                                    Text {
+                                        text: root.eq-preset-message != "" ? root.eq-preset-message : @tr("Saves the current slider positions. A preset with the same name is overwritten.");
+                                        color: root.eq-preset-message != "" ? #ff99a4 : Theme.faint;
+                                        font-size: 11px;
+                                    }
+                                }
+                                HorizontalLayout {
+                                    spacing: 4px;
+                                    EqBand { value <=> root.eq0; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[0]; released(v) => { root.set-eq-band(0, v); } }
+                                    EqBand { value <=> root.eq1; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[1]; released(v) => { root.set-eq-band(1, v); } }
+                                    EqBand { value <=> root.eq2; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[2]; released(v) => { root.set-eq-band(2, v); } }
+                                    EqBand { value <=> root.eq3; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[3]; released(v) => { root.set-eq-band(3, v); } }
+                                    EqBand { value <=> root.eq4; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[4]; released(v) => { root.set-eq-band(4, v); } }
+                                    EqBand { value <=> root.eq5; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[5]; released(v) => { root.set-eq-band(5, v); } }
+                                    EqBand { value <=> root.eq6; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[6]; released(v) => { root.set-eq-band(6, v); } }
+                                    EqBand { value <=> root.eq7; minimum: root.eq-min; maximum: root.eq-max; label: root.eq-labels[7]; released(v) => { root.set-eq-band(7, v); } }
+                                }
+                                Text {
+                                    text: @tr("Gains are in dB, frequencies in Hz. The presets that come with the app are its own.");
+                                    color: Theme.faint;
+                                    font-size: 11px;
+                                }
+                            }
+                        }
+                    }
+
+                    // ---- 装着と通話 ----
+                    if root.connected && root.page == 2: VerticalLayout {
+                        spacing: 4px;
+                        if root.onhead-available: SettingRow {
+                            title: @tr("On-head detection");
+                            description: @tr("Detects when the headphones are worn; needed for Smart Pause and auto answer");
+                            Switch {
+                                checked <=> root.onhead;
+                                toggled => { root.toggle("onhead", self.checked); }
+                            }
+                        }
+                        if root.smartpause-available: SettingRow {
+                            title: @tr("Smart Pause");
+                            description: @tr("Pauses when you take the headphones off and resumes when you put them back on");
+                            Switch {
+                                enabled: !root.onhead-available || root.onhead;
+                                checked <=> root.smartpause;
+                                toggled => { root.toggle("smartpause", self.checked); }
+                            }
+                        }
+                        if root.autoanswer-available: SettingRow {
+                            title: @tr("Auto answer");
+                            description: @tr("Answers calls when you put the headphones on");
+                            Switch {
+                                enabled: !root.onhead-available || root.onhead;
+                                checked <=> root.autoanswer;
+                                toggled => { root.toggle("autoanswer", self.checked); }
+                            }
+                        }
+                        if root.comfortcall-available: SettingRow {
+                            title: @tr("Comfort Call");
+                            Switch {
+                                checked <=> root.comfortcall;
+                                toggled => { root.toggle("comfortcall", self.checked); }
+                            }
+                        }
+                        if root.sidetone-available: SettingRow {
+                            title: @tr("Transparency during calls");
+                            description: @tr("How much of your own voice and surroundings you hear on a call (0 is off)");
+                            HorizontalLayout {
+                                spacing: 10px;
+                                Slider {
+                                    width: 150px;
+                                    minimum: 0;
+                                    maximum: 5;
+                                    value <=> root.sidetone-level;
+                                    released(v) => {
+                                        root.sidetone-level = Math.round(v);
+                                        root.set-sidetone(Math.round(v));
+                                    }
+                                }
+                                Text {
+                                    width: 16px;
+                                    text: Math.round(root.sidetone-level);
+                                    color: Theme.muted;
+                                    font-size: 13px;
+                                    vertical-alignment: center;
+                                    horizontal-alignment: right;
+                                }
+                            }
+                        }
+                    }
+
+                    // ---- 本体 ----
+                    if root.connected && root.page == 3: VerticalLayout {
+                        spacing: 4px;
+                        if root.auto-off-available: SettingRow {
+                            title: @tr("Auto power off");
+                            description: @tr("Turns the headphones off after they have been idle this long");
+                            ComboBox {
+                                width: 150px;
+                                model: [@tr("Never"), @tr("15 minutes"), @tr("30 minutes"), @tr("60 minutes")];
+                                current-index <=> root.auto-off-index;
+                                selected => { root.set-auto-off(self.current-index); }
+                            }
+                        }
+                        if root.prompt-available: SettingRow {
+                            title: @tr("Tones and voice prompts");
+                            description: @tr("Sounds the headphones play for power, pairing and touch controls");
+                            ComboBox {
+                                width: 190px;
+                                model: [@tr("Off"), @tr("Tones only"), @tr("Tones and voice")];
+                                current-index <=> root.prompt-index;
+                                selected => { root.set-prompt-mode(self.current-index); }
+                            }
+                        }
+                        if root.touchlock-available: SettingRow {
+                            title: @tr("Lock touch controls");
+                            description: @tr("Ignores taps and swipes on the ear cup");
+                            Switch {
+                                checked <=> root.touchlock;
+                                toggled => { root.toggle("touchlock", self.checked); }
+                            }
+                        }
+                        if root.batteryprotection-available: SettingRow {
+                            title: @tr("Battery protection");
+                            Switch {
+                                checked <=> root.batteryprotection;
+                                toggled => { root.toggle("batteryprotection", self.checked); }
+                            }
+                        }
+                    }
+                    // ---- アプリ ----
+                    if root.page == 4: VerticalLayout {
+                        spacing: 4px;
+                        SettingRow {
+                            title: @tr("Start with Windows");
+                            description: @tr("Starts in the notification area when you sign in");
+                            Switch {
+                                checked <=> root.autostart;
+                                toggled => { root.set-autostart(self.checked); }
+                            }
+                        }
+                        SettingRow {
+                            title: @tr("Don't use Bluetooth audio");
+                            description: root.btaudio-available
+                                ? @tr("Windows stops sending sound to the headphones over Bluetooth, for when you listen over USB or from another device. Settings in this app keep working.")
+                                : @tr("Available once the headphones are paired with this PC.");
+                            Switch {
+                                enabled: root.btaudio-available && !root.btaudio-busy;
+                                checked <=> root.btaudio-off;
+                                toggled => { root.set-btaudio-off(self.checked); }
+                            }
+                        }
+                        Rectangle { height: 16px; }
+                        Text {
+                            text: @tr("Momentism {}", root.app-version);
+                            color: Theme.muted;
+                            font-size: 12px;
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            AboutSlint {
+                                width: 200px;
+                                height: 96px;
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+}

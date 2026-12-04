@@ -1,0 +1,4 @@
+# このプロジェクトは GNU 版の Rust ツールチェーン + MinGW-w64（gcc / binutils）でビルドする。
+# セットアップ手順は README.md を参照。
+[build]
+target-dir = "target"

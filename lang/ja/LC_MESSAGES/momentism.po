@@ -1,0 +1,379 @@
+# Momentism の日本語訳。
+# msgid は ui/app.slint の @tr("…") と一字一句同じにすること。msgctxt は @tr を書いた部品の名前。
+# 言語を増やすときは lang/<言語コード>/LC_MESSAGES/momentism.po を作り、src/main.rs の pick_language に足す。
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "AppWindow"
+msgid "Connected"
+msgstr "接続済み"
+
+msgctxt "AppWindow"
+msgid "Not connected"
+msgstr "未接続"
+
+msgctxt "AppWindow"
+msgid "Codec"
+msgstr "コーデック"
+
+msgctxt "AppWindow"
+msgid "Auto power off"
+msgstr "自動電源オフ"
+
+msgctxt "AppWindow"
+msgid "Firmware"
+msgstr "ファームウェア"
+
+msgctxt "AppWindow"
+msgid "Model"
+msgstr "モデル"
+
+msgctxt "AppWindow"
+msgid "Reconnect"
+msgstr "再接続"
+
+msgctxt "AppWindow"
+msgid "Settings appear here once the headphones are connected."
+msgstr "ヘッドホンに接続すると、ここに設定が表示されます。"
+
+msgctxt "AppWindow"
+msgid "Adaptive"
+msgstr "アダプティブ"
+
+msgctxt "AppWindow"
+msgid "Adjusts automatically to the noise around you"
+msgstr "周囲の騒音に合わせて自動で調整します"
+
+msgctxt "AppWindow"
+msgid "Wind noise reduction"
+msgstr "風切り音の低減"
+
+msgctxt "AppWindow"
+msgid "Bass boost"
+msgstr "ベースブースト"
+
+msgctxt "AppWindow"
+msgid "Emphasizes low frequencies"
+msgstr "低音を強調します"
+
+msgctxt "AppWindow"
+msgid "Equalizer"
+msgstr "イコライザー"
+
+msgctxt "AppWindow"
+msgid "Save as…"
+msgstr "名前を付けて保存"
+
+msgctxt "AppWindow"
+msgid "Delete"
+msgstr "削除"
+
+msgctxt "AppWindow"
+msgid "Preset name"
+msgstr "プリセットの名前"
+
+msgctxt "AppWindow"
+msgid "Save"
+msgstr "保存"
+
+msgctxt "AppWindow"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "AppWindow"
+msgid "Saves the current slider positions. A preset with the same name is overwritten."
+msgstr "今のスライダーの状態を保存します。同じ名前があれば上書きします。"
+
+msgctxt "AppWindow"
+msgid "Gains are in dB, frequencies in Hz. The presets that come with the app are its own."
+msgstr "単位は dB、周波数は Hz。最初から入っているプリセットはこのアプリ独自のものです。"
+
+msgctxt "AppWindow"
+msgid "On-head detection"
+msgstr "オンヘッド検出"
+
+msgctxt "AppWindow"
+msgid "Detects when the headphones are worn; needed for Smart Pause and auto answer"
+msgstr "装着を検出して、スマートポーズと自動受話を有効にします"
+
+msgctxt "AppWindow"
+msgid "Smart Pause"
+msgstr "スマートポーズ"
+
+msgctxt "AppWindow"
+msgid "Pauses when you take the headphones off and resumes when you put them back on"
+msgstr "外すと一時停止し、着けると再開します"
+
+msgctxt "AppWindow"
+msgid "Auto answer"
+msgstr "自動受話"
+
+msgctxt "AppWindow"
+msgid "Answers calls when you put the headphones on"
+msgstr "装着すると通話に応答します"
+
+msgctxt "AppWindow"
+msgid "Comfort Call"
+msgstr "快適な通話"
+
+msgctxt "AppWindow"
+msgid "Noise control"
+msgstr "ノイズコントロール"
+
+msgctxt "AppWindow"
+msgid "Sound"
+msgstr "サウンド"
+
+msgctxt "AppWindow"
+msgid "Wearing & calls"
+msgstr "装着と通話"
+
+msgctxt "AppWindow"
+msgid "Delete “{}”?"
+msgstr "「{}」を削除しますか？"
+
+msgctxt "AppWindow"
+msgid "Spatial audio"
+msgstr "空間オーディオ"
+
+msgctxt "AppWindow"
+msgid "Makes the sound feel like it surrounds you"
+msgstr "音に包まれるような広がりを加えます"
+
+msgctxt "AppWindow"
+msgid "Headphones"
+msgstr "本体"
+
+msgctxt "AppWindow"
+msgid "Battery {}% (charging)"
+msgstr "バッテリー {}%（充電中）"
+
+msgctxt "AppWindow"
+msgid "Head tracking"
+msgstr "ヘッドトラッキング"
+
+msgctxt "AppWindow"
+msgid "Keeps the sound in place when you turn your head; needs spatial audio"
+msgstr "頭を動かしても音の位置を保ちます（空間オーディオがオンのとき）"
+
+msgctxt "AppWindow"
+msgid "Transparency during calls"
+msgstr "通話中の外音取り込み"
+
+msgctxt "AppWindow"
+msgid "How much of your own voice and surroundings you hear on a call (0 is off)"
+msgstr "通話中に自分の声や周囲の音をどのくらい聞くか（0 でオフ）"
+
+msgctxt "AppWindow"
+msgid "Turns the headphones off after they have been idle this long"
+msgstr "使っていない状態がこの時間続くと電源を切ります"
+
+msgctxt "AppWindow"
+msgid "Never"
+msgstr "切らない"
+
+msgctxt "AppWindow"
+msgid "15 minutes"
+msgstr "15 分"
+
+msgctxt "AppWindow"
+msgid "30 minutes"
+msgstr "30 分"
+
+msgctxt "AppWindow"
+msgid "60 minutes"
+msgstr "60 分"
+
+msgctxt "AppWindow"
+msgid "Tones and voice prompts"
+msgstr "操作音と音声ガイダンス"
+
+msgctxt "AppWindow"
+msgid "Sounds the headphones play for power, pairing and touch controls"
+msgstr "電源やペアリング、タッチ操作のときに鳴る音"
+
+msgctxt "AppWindow"
+msgid "Off"
+msgstr "なし"
+
+msgctxt "AppWindow"
+msgid "Tones only"
+msgstr "操作音のみ"
+
+msgctxt "AppWindow"
+msgid "Tones and voice"
+msgstr "操作音と音声"
+
+msgctxt "AppWindow"
+msgid "Lock touch controls"
+msgstr "タッチ操作のロック"
+
+msgctxt "AppWindow"
+msgid "Ignores taps and swipes on the ear cup"
+msgstr "イヤーカップのタップやスワイプを無効にします"
+
+msgctxt "AppWindow"
+msgid "Battery protection"
+msgstr "バッテリー保護"
+
+msgctxt "AppWindow"
+msgid "Slide between cancelling noise and letting sound in"
+msgstr "左でノイズを打ち消し、右で周囲の音を取り込みます"
+
+msgctxt "AppWindow"
+msgid "Noise cancellation {}%"
+msgstr "ノイズキャンセリング {}%"
+
+msgctxt "AppWindow"
+msgid "Transparency {}%"
+msgstr "外音取り込み {}%"
+
+msgctxt "AppWindow"
+msgid "Connect"
+msgstr "接続"
+
+msgctxt "AppWindow"
+msgid "Disconnect"
+msgstr "切断"
+
+msgctxt "AppWindow"
+msgid "Stop trying"
+msgstr "接続をやめる"
+
+msgctxt "AppWindow"
+msgid "App"
+msgstr "アプリ"
+
+msgctxt "AppWindow"
+msgid "Start with Windows"
+msgstr "Windows の起動時に開始する"
+
+msgctxt "AppWindow"
+msgid "Starts in the notification area when you sign in"
+msgstr "サインインしたときに、通知領域で起動します"
+
+msgctxt "AppWindow"
+msgid "Don't use Bluetooth audio"
+msgstr "Bluetooth の音声を使わない"
+
+msgctxt "AppWindow"
+msgid "Windows stops sending sound to the headphones over Bluetooth, for when you listen over USB or from another device. Settings in this app keep working."
+msgstr "Windows が Bluetooth でヘッドホンに音を送らなくなります。USB やほかの機器で聴くときに。このアプリでの設定はそのまま使えます。"
+
+msgctxt "AppWindow"
+msgid "Available once the headphones are paired with this PC."
+msgstr "ヘッドホンをこのパソコンとペアリングすると使えます。"
+
+msgctxt "AppWindow"
+msgid "Momentism {}"
+msgstr "Momentism {}"
+
+msgctxt "AppWindow"
+msgid "Battery {}%"
+msgstr "バッテリー {}%"
+
+# 画面全体のフォント名
+msgctxt "Strings"
+msgid "Segoe UI"
+msgstr "Yu Gothic UI"
+
+msgctxt "Strings"
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgctxt "Strings"
+msgid "Connected"
+msgstr "接続済み"
+
+msgctxt "Strings"
+msgid "Disconnected. Waiting to reconnect"
+msgstr "切断されました。再接続を待っています"
+
+msgctxt "Strings"
+msgid "No paired MOMENTUM found"
+msgstr "ペアリング済みの MOMENTUM が見つかりません"
+
+msgctxt "Strings"
+msgid "Can't reach the headphones (check power and Bluetooth)"
+msgstr "ヘッドホンに接続できません（電源と Bluetooth を確認）"
+
+msgctxt "Strings"
+msgid "Open"
+msgstr "開く"
+
+msgctxt "Strings"
+msgid "Quit"
+msgstr "終了"
+
+msgctxt "Strings"
+msgid "Not connected"
+msgstr "未接続"
+
+msgctxt "Strings"
+msgid "Unknown (%s)"
+msgstr "不明 (%s)"
+
+msgctxt "Strings"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "Strings"
+msgid "%s min"
+msgstr "%s 分"
+
+msgctxt "Strings"
+msgid "%s s"
+msgstr "%s 秒"
+
+msgctxt "Strings"
+msgid "Custom"
+msgstr "カスタム"
+
+msgctxt "Strings"
+msgid "Flat"
+msgstr "フラット"
+
+msgctxt "Strings"
+msgid "Bass boost"
+msgstr "低音強調"
+
+msgctxt "Strings"
+msgid "Treble boost"
+msgstr "高音強調"
+
+msgctxt "Strings"
+msgid "Vocal"
+msgstr "ボーカル"
+
+msgctxt "Strings"
+msgid "V-shape"
+msgstr "ドンシャリ"
+
+msgctxt "Strings"
+msgid "Enter a name."
+msgstr "名前を入力してください。"
+
+msgctxt "Strings"
+msgid "That name is already used by a built-in preset."
+msgstr "最初から入っているプリセットと同じ名前は使えません。"
+
+msgctxt "Strings"
+msgid "Couldn't save: %s"
+msgstr "保存できませんでした: %s"
+
+msgctxt "Strings"
+msgid "Connect"
+msgstr "接続"
+
+msgctxt "Strings"
+msgid "Disconnect"
+msgstr "切断"
+
+msgctxt "Strings"
+msgid "Disconnected. The app stays disconnected until you press Connect."
+msgstr "切断中です。「接続」を押すまで、ヘッドホンにはつなぎません。"
