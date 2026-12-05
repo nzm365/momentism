@@ -4,8 +4,9 @@
 
 [English](README.md) | 日本語
 
-Sennheiser MOMENTUM 5 Wireless を Windows と Mac から操作する常駐アプリです。
-公式アプリ（Smart Control Plus）はスマホにしかないので作りました。
+Sennheiser MOMENTUM 5 Wireless の設定を、Windows と Mac から変える常駐アプリです。
+ノイズキャンセリング、外音取り込み、イコライザーなどを、スマホを出さずにパソコンで操作できます。
+公式アプリ（Sennheiser Smart Control Plus）にはパソコン版がないので作りました。
 以下は Windows 版の説明です。Mac 版は [Mac 版](#mac-版)にまとめています。
 
 > **非公式のソフトウェアです。** Sennheiser および Sonova とは関係がありません。

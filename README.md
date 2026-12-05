@@ -4,8 +4,9 @@
 
 English | [日本語](README.ja.md)
 
-A background app that controls the Sennheiser MOMENTUM 5 Wireless from Windows and the Mac.
-I made it because the official app (Smart Control Plus) exists only for phones.
+A background app that changes the settings of the Sennheiser MOMENTUM 5 Wireless from Windows and the Mac.
+Noise cancellation, transparency, the equalizer and more, from your computer instead of your phone.
+I made it because the official app (Sennheiser Smart Control Plus) has no desktop version.
 What follows describes the Windows version. The Mac version is covered under [Mac version](#mac-version).
 
 > **This is unofficial software.** It is not affiliated with Sennheiser or Sonova.
