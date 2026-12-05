@@ -4,8 +4,9 @@
 
 [English](README.md) | 日本語
 
-Sennheiser MOMENTUM 5 Wireless を Windows から操作する常駐アプリです。
+Sennheiser MOMENTUM 5 Wireless を Windows と Mac から操作する常駐アプリです。
 公式アプリ（Smart Control Plus）はスマホにしかないので作りました。
+以下は Windows 版の説明です。Mac 版は [Mac 版](#mac-版)にまとめています。
 
 > **非公式のソフトウェアです。** Sennheiser および Sonova とは関係がありません。
 > 使う前に[免責事項](#免責事項)を読んでください。
@@ -111,6 +112,89 @@ cargo build --release
 | `reference/` | 調査に使った小さなプログラム |
 | `scripts/package.ps1` | 配布用 zip の作成 |
 
+## Mac 版
+
+![Mac 版のサウンドのページ](docs/screenshot-mac-ja.png)
+
+`mac/` に、SwiftUI で書いた Mac 版があります。できることは Windows 版と同じで、次の点が違います。
+
+- トレイの代わりにメニューバーに常駐します。ウィンドウを閉じてもメニューバーに残り、終了はメニューバーのメニューから行います
+- 「Bluetooth の音声を使わない」はありません。「切断」はこのアプリの通信だけを閉じ、音声の接続には触れません
+- 自動起動は「アプリ」ページの「ログイン時に開く」で設定します
+- プリセットは `~/Library/Application Support/momentism` に保存します
+
+実機（M5AEBT、ファームウェア 6.21.5）と macOS 27.2 で動かしています。2026-12-05 の自己診断では、読み取り 7 項目と
+書き込み 25 項目がすべて通りました。
+
+動作を確かめたのは、macOS 27.2 の Apple シリコンの Mac 1 台だけです。macOS 14〜26 と Intel の Mac は、
+ビルドの対象にはしていますが、動かして確かめてはいません。
+
+### 前提
+
+- macOS 14 以降（Apple シリコンと Intel の両方に対応）
+- ヘッドホンと Mac の **Bluetooth ペアリング**（音は USB のままで構いません）
+
+### ダウンロード
+
+[Releases](https://github.com/nzm365/momentism/releases/latest) から `momentism-<バージョン>-macos.zip` を取り、
+展開して `Momentism.app` を「アプリケーション」フォルダーなどに置きます。
+
+Apple の公証を受けていないので、初回は macOS が開くのを止めます。次の手順で開けます。
+
+1. `Momentism.app` を開きます。「開けません」と出たら「完了」を押します
+2. 「システム設定」→「プライバシーとセキュリティ」を開き、下のほうにある「このまま開く」を押します
+3. 確認の画面で「このまま開く」を選び、パスワードか Touch ID で認証します
+
+そのあと、macOS が Bluetooth の使用許可を聞きます。許可は版を入れ替えるたびに聞き直されます。
+
+やめるときは、「ログイン時に開く」をオフに戻してから、アプリと `~/Library/Application Support/momentism` を消します。
+
+### ビルド
+
+Xcode か、コマンドラインツール（`xcode-select --install`）が要ります。
+
+```sh
+mac/scripts/test.sh
+mac/scripts/build-app.sh
+open mac/build/Momentism.app
+```
+
+配布用の zip は `mac/scripts/package.sh` で作ります（Xcode が要ります）。`dist/` に、アプリとライセンス類をまとめます。
+配布用は必ず仮の署名（アドホック）にします。
+
+キーチェーンに「Apple Development」の証明書があれば、ビルドはそれで署名します。無ければ仮の署名になり、
+作り直すたびに macOS が Bluetooth の許可を聞き直します。証明書は Xcode の Settings → Accounts → Manage Certificates で作れます。
+
+### 起動時の指定
+
+`open mac/build/Momentism.app --args --page=1` のように、`--args` の後ろに書きます。
+
+| 指定 | 動作 |
+|---|---|
+| `--hidden` | ウィンドウを出さず、メニューバーだけで起動します |
+| `--page=1` | 最初に開くページを選びます（番号は Windows 版と同じ） |
+| `--lang=en` / `--lang=ja` | 表示言語を固定します。指定しなければ macOS の言語設定に合わせます |
+| `--demo` | 見本の状態で画面を開きます。Bluetooth にはつながず、何も送りません |
+| `--probe=結果.txt` | 実機の全項目を読むだけ読み、結果を書いて終了します。設定は変えません |
+| `--selftest=結果.txt` | Windows 版と同じ自己診断です。常駐中のアプリは先に終了してください |
+| `--log=ファイル` または環境変数 `MOMENTUM_LOG` | 指定したファイルに、送受信したコマンドを追記します |
+
+### 構成
+
+| ファイル | 役割 |
+|---|---|
+| `mac/Sources/MomentismCore/` | GAIA のフレーム、コマンドと状態の解釈、プリセット（画面と Bluetooth に依存しない部分） |
+| `mac/Sources/Momentism/Bluetooth.swift` | IOBluetooth での接続（RFCOMM） |
+| `mac/Sources/Momentism/DeviceController.swift` | 接続の流れ、再接続、画面に見せる状態 |
+| `mac/Sources/Momentism/*View.swift`、`Pages.swift`、`Controls.swift` | 画面（SwiftUI） |
+| `mac/Sources/Momentism/Selftest.swift` | `--probe` と `--selftest` |
+| `mac/Resources/` | Info.plist と翻訳（`Localizable.strings`） |
+| `mac/Tests/` | テスト |
+| `mac/scripts/` | ビルド、テスト、アイコンの描画 |
+
+文言の元は英語で、訳は `mac/Resources/ja.lproj/Localizable.strings` にあります。
+アプリのアイコンは `mac/scripts/make-icon.swift` が描き、画面内のアイコンには SF Symbols を使っています。
+
 ## 翻訳
 
 文言の元は英語で、`ui/app.slint` の `@tr("…")` に書いてあります。言語を増やす手順は 3 つです。
@@ -176,7 +260,7 @@ iAP2 チャンネル（UUID `00000000-deca-fade-deca-deafdecacaff`）には GAIA
 
 ソースコードは [MIT ライセンス](LICENSE)です。
 
-画面には [Slint](https://slint.dev) を、デスクトップアプリ向けのロイヤリティフリーライセンスで使っています。
+Windows 版の画面には [Slint](https://slint.dev) を、デスクトップアプリ向けのロイヤリティフリーライセンスで使っています。
 条件である Slint の表示は「アプリ」ページにあります。改造して配る場合は、この表示を残してください。
 
 実行ファイルに含まれるほかのライブラリのライセンスは、zip の `THIRD-PARTY-LICENSES.txt` にまとめています。

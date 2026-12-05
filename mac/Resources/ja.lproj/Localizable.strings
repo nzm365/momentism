@@ -1,0 +1,105 @@
+/* Momentism の日本語訳。キーは Swift のコードに書いた英語の文言と一字一句同じにすること。 */
+
+/* メニューバー */
+"Open" = "開く";
+"Connect" = "接続";
+"Disconnect" = "切断";
+"Quit" = "終了";
+
+/* 接続の状態 */
+"Connected" = "接続済み";
+"Not connected" = "未接続";
+"Connecting…" = "接続中…";
+"Disconnected. Waiting to reconnect" = "切断されました。再接続を待っています";
+"No paired MOMENTUM found" = "ペアリング済みの MOMENTUM が見つかりません";
+"Momentism isn't allowed to use Bluetooth. Allow it under Privacy & Security > Bluetooth in System Settings." = "Momentism に Bluetooth の使用が許可されていません。「システム設定」の「プライバシーとセキュリティ」→「Bluetooth」で許可してください。";
+"Open Bluetooth Settings" = "Bluetooth の設定を開く";
+"Can't reach the headphones (check power and Bluetooth)" = "ヘッドホンに接続できません（電源と Bluetooth を確認）";
+"Disconnected. The app stays disconnected until you press Connect." = "切断中です。「接続」を押すまで、ヘッドホンにはつなぎません。";
+"Settings appear here once the headphones are connected." = "ヘッドホンに接続すると、ここに設定が表示されます。";
+"Reconnect" = "再接続";
+"Stop trying" = "接続をやめる";
+
+/* ページ */
+"Noise control" = "ノイズコントロール";
+"Sound" = "サウンド";
+"Wearing & calls" = "装着と通話";
+"Headphones" = "本体";
+"App" = "アプリ";
+
+/* ノイズコントロール */
+"Slide between cancelling noise and letting sound in" = "左でノイズを打ち消し、右で周囲の音を取り込みます";
+"Noise cancellation %d%%" = "ノイズキャンセリング %d%%";
+"Transparency %d%%" = "外音取り込み %d%%";
+"Adaptive" = "アダプティブ";
+"Adjusts automatically to the noise around you" = "周囲の騒音に合わせて自動で調整します";
+"Wind noise reduction" = "風切り音の低減";
+
+/* サウンド */
+"Bass boost" = "ベースブースト";
+"Emphasizes low frequencies" = "低音を強調します";
+"Spatial audio" = "空間オーディオ";
+"Makes the sound feel like it surrounds you" = "音に包まれるような広がりを加えます";
+"Head tracking" = "ヘッドトラッキング";
+"Keeps the sound in place when you turn your head; needs spatial audio" = "頭を動かしても音の位置を保ちます（空間オーディオがオンのとき）";
+"Equalizer" = "イコライザー";
+"Gains are in dB, frequencies in Hz. The presets that come with the app are its own." = "単位は dB、周波数は Hz。最初から入っているプリセットはこのアプリ独自のものです。";
+"Preset" = "プリセット";
+"Save as…" = "名前を付けて保存…";
+"Delete" = "削除";
+"Save preset" = "プリセットを保存";
+"Preset name" = "プリセットの名前";
+"Save" = "保存";
+"Cancel" = "キャンセル";
+"Saves the current slider positions. A preset with the same name is overwritten." = "今のスライダーの状態を保存します。同じ名前があれば上書きします。";
+"Delete “%@”?" = "「%@」を削除しますか？";
+"Enter a name." = "名前を入力してください。";
+"That name is already used by a built-in preset." = "最初から入っているプリセットと同じ名前は使えません。";
+"Couldn't save: %@" = "保存できませんでした: %@";
+"preset.Custom" = "カスタム";
+"preset.Flat" = "フラット";
+"preset.Bass boost" = "低音強調";
+"preset.Treble boost" = "高音強調";
+"preset.Vocal" = "ボーカル";
+"preset.V-shape" = "ドンシャリ";
+
+/* 装着と通話 */
+"On-head detection" = "オンヘッド検出";
+"Detects when the headphones are worn; needed for Smart Pause and auto answer" = "装着を検出して、スマートポーズと自動受話を有効にします";
+"Smart Pause" = "スマートポーズ";
+"Pauses when you take the headphones off and resumes when you put them back on" = "外すと一時停止し、着けると再開します";
+"Auto answer" = "自動受話";
+"Answers calls when you put the headphones on" = "装着すると通話に応答します";
+"Comfort Call" = "快適な通話";
+"Transparency during calls" = "通話中の外音取り込み";
+"How much of your own voice and surroundings you hear on a call (0 is off)" = "通話中に自分の声や周囲の音をどのくらい聞くか（0 でオフ）";
+
+/* 本体 */
+"Auto power off" = "自動電源オフ";
+"Turns the headphones off after they have been idle this long" = "使っていない状態がこの時間続くと電源を切ります";
+"Never" = "切らない";
+"%d minutes" = "%d 分";
+"%d s" = "%d 秒";
+"Tones and voice prompts" = "操作音と音声ガイダンス";
+"Sounds the headphones play for power, pairing and touch controls" = "電源やペアリング、タッチ操作のときに鳴る音";
+"Off" = "なし";
+"Tones only" = "操作音のみ";
+"Tones and voice" = "操作音と音声";
+"Lock touch controls" = "タッチ操作のロック";
+"Ignores taps and swipes on the ear cup" = "イヤーカップのタップやスワイプを無効にします";
+"Battery protection" = "バッテリー保護";
+"Name" = "名前";
+"Model" = "モデル";
+"Firmware" = "ファームウェア";
+"Codec" = "コーデック";
+"Battery" = "バッテリー";
+"%d%% (charging)" = "%d%%（充電中）";
+"Unknown (%@)" = "不明 (%@)";
+
+/* アプリ */
+"Open at login" = "ログイン時に開く";
+"Couldn't change the setting: %@" = "設定を変えられませんでした: %@";
+"Allow Momentism under General > Login Items in System Settings." = "「システム設定」の「一般」→「ログイン項目」で Momentism を許可してください。";
+"Starts in the menu bar when you log in" = "ログインしたときに、メニューバーで起動します";
+"Version %@" = "バージョン %@";
+"Momentism is unofficial software. It is not affiliated with Sennheiser or Sonova." = "Momentism は非公式のソフトウェアです。Sennheiser および Sonova とは関係がありません。";

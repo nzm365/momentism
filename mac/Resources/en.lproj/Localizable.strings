@@ -1,0 +1,7 @@
+/* 英語はキーがそのまま文言になる。ここには、キーと文言が違うものだけを書く。 */
+"preset.Custom" = "Custom";
+"preset.Flat" = "Flat";
+"preset.Bass boost" = "Bass boost";
+"preset.Treble boost" = "Treble boost";
+"preset.Vocal" = "Vocal";
+"preset.V-shape" = "V-shape";

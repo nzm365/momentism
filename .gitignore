@@ -8,3 +8,8 @@
 # 公式アプリの APK と、他の方のプロトコル解析の写し
 /reference/apk/
 /reference/PROTOCOL-upstream.md
+
+# Mac 版のビルドの生成物
+/mac/.build
+/mac/build
+.DS_Store

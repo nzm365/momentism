@@ -4,8 +4,9 @@
 
 English | [日本語](README.ja.md)
 
-A tray app that controls the Sennheiser MOMENTUM 5 Wireless from Windows.
+A background app that controls the Sennheiser MOMENTUM 5 Wireless from Windows and the Mac.
 I made it because the official app (Smart Control Plus) exists only for phones.
+What follows describes the Windows version. The Mac version is covered under [Mac version](#mac-version).
 
 > **This is unofficial software.** It is not affiliated with Sennheiser or Sonova.
 > Please read the [disclaimer](#disclaimer) before using it.
@@ -112,6 +113,89 @@ cargo build --release
 | `reference/` | Small programs used during the investigation |
 | `scripts/package.ps1` | Builds the distribution zip |
 
+## Mac version
+
+![The Sound page on the Mac](docs/screenshot-mac-en.png)
+
+`mac/` holds a Mac version written in SwiftUI. It does what the Windows version does, with these differences.
+
+- It lives in the menu bar instead of the tray. Closing the window leaves it in the menu bar; quit it from the menu bar menu
+- There is no "Don't use Bluetooth audio". Disconnect closes only this app's channel and leaves the audio connection alone
+- Auto start is "Open at login" on the App page
+- Presets are stored in `~/Library/Application Support/momentism`
+
+It runs against a real device (M5AEBT, firmware 6.21.5) on macOS 27.2. In the self-test of 2026-12-05, all 7 read items and
+all 25 write items passed.
+
+It has been tested on a single Apple silicon Mac running macOS 27.2. macOS 14 to 26 and Intel Macs are build targets,
+but the app has not been run on them.
+
+### Requirements
+
+- macOS 14 or later (both Apple silicon and Intel)
+- The headphones **paired with the Mac over Bluetooth** (audio can stay on USB)
+
+### Download
+
+Get `momentism-<version>-macos.zip` from [Releases](https://github.com/nzm365/momentism/releases/latest),
+unpack it and put `Momentism.app` in the Applications folder or anywhere you like.
+
+It is not notarized by Apple, so macOS blocks it the first time. To open it:
+
+1. Open `Momentism.app`. When macOS says it cannot be opened, press "Done"
+2. Open System Settings → Privacy & Security and press "Open Anyway" near the bottom
+3. Choose "Open Anyway" in the confirmation and authenticate with your password or Touch ID
+
+After that, macOS asks for permission to use Bluetooth. It asks again whenever you replace the app with another version.
+
+To remove it, turn "Open at login" back off, then delete the app and `~/Library/Application Support/momentism`.
+
+### Building
+
+You need Xcode, or the Command Line Tools (`xcode-select --install`).
+
+```sh
+mac/scripts/test.sh
+mac/scripts/build-app.sh
+open mac/build/Momentism.app
+```
+
+`mac/scripts/package.sh` makes the distribution zip (it needs Xcode). It collects the app and the license files under `dist/`.
+The distributed app is always signed ad hoc.
+
+If the keychain has an "Apple Development" certificate, the build signs with it. Without one the build signs ad hoc, and
+macOS asks for the Bluetooth permission again after every rebuild. You can create the certificate in Xcode under Settings → Accounts → Manage Certificates.
+
+### Launch options
+
+Put them after `--args`, as in `open mac/build/Momentism.app --args --page=1`.
+
+| Option | What it does |
+|---|---|
+| `--hidden` | Starts in the menu bar without opening the window |
+| `--page=1` | Chooses the first page to show (same numbers as the Windows version) |
+| `--lang=en` / `--lang=ja` | Fixes the UI language. Without it, the app follows the macOS language setting |
+| `--demo` | Opens the window with sample data. It does not connect over Bluetooth and sends nothing |
+| `--probe=result.txt` | Only reads every item on the real device, writes the result and exits. It changes no settings |
+| `--selftest=result.txt` | The same self-test as the Windows version. Quit the menu bar app first |
+| `--log=file` or environment variable `MOMENTUM_LOG` | Appends every command sent and received to the given file |
+
+### Layout
+
+| File | Role |
+|---|---|
+| `mac/Sources/MomentismCore/` | GAIA frames, interpreting commands and state, presets (the part that depends on neither the window nor Bluetooth) |
+| `mac/Sources/Momentism/Bluetooth.swift` | Connecting with IOBluetooth (RFCOMM) |
+| `mac/Sources/Momentism/DeviceController.swift` | Connection flow, reconnecting, the state shown in the window |
+| `mac/Sources/Momentism/*View.swift`, `Pages.swift`, `Controls.swift` | The window (SwiftUI) |
+| `mac/Sources/Momentism/Selftest.swift` | `--probe` and `--selftest` |
+| `mac/Resources/` | Info.plist and translations (`Localizable.strings`) |
+| `mac/Tests/` | Tests |
+| `mac/scripts/` | Building, testing, icon drawing |
+
+The source strings are English; the translation is in `mac/Resources/ja.lproj/Localizable.strings`.
+`mac/scripts/make-icon.swift` draws the app icon, and the icons inside the window are SF Symbols.
+
 ## Translating
 
 The source strings are English, written as `@tr("…")` in `ui/app.slint`. Adding a language takes three steps.
@@ -177,7 +261,7 @@ If the headphones start behaving oddly, quit the app and check the settings in t
 
 The source code is under the [MIT license](LICENSE).
 
-The window uses [Slint](https://slint.dev) under its royalty-free license for desktop applications.
+The window of the Windows version uses [Slint](https://slint.dev) under its royalty-free license for desktop applications.
 The Slint attribution that license requires is on the App page. If you distribute a modified build, keep it.
 
 The licenses of the other libraries contained in the executable are collected in `THIRD-PARTY-LICENSES.txt` in the zip.
